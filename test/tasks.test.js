@@ -9,6 +9,13 @@ import { callsTo, fakeApi } from "./fake-api.js";
 
 const today = formatDate();
 
+/** The date n days before today, so tests stay inside the one-month lookback. */
+function daysAgo(n) {
+  const date = new Date();
+  date.setDate(date.getDate() - n);
+  return formatDate(date);
+}
+
 describe("principalAmount", () => {
   it("subtracts the monthly interest from the payment", () => {
     // 120,000.00 owed at 5.399%: interest = 539.90, so 800.00 payment -> 260.10 principal.
@@ -47,12 +54,12 @@ describe("calculateMortgage", () => {
     assert.equal(callsTo(api, "importTransactions").length, 0);
   });
 
-  it("does nothing when the principal was recorded in the month after the payment", async () => {
+  it("does nothing when the principal was recorded after the payment", async () => {
     const api = fakeApi({
       accounts,
       transactions: {
-        main: [{ payee: "bank", amount: -80_000, date: "2026-09-30" }],
-        loan: [{ payee: "bank", amount: 26_010, date: "2026-10-01" }],
+        main: [{ payee: "bank", amount: -80_000, date: daysAgo(2) }],
+        loan: [{ payee: "bank", amount: 26_010, date: daysAgo(1) }],
       },
     });
     await calculateMortgage(api, mortgage);
@@ -64,10 +71,10 @@ describe("calculateMortgage", () => {
       accounts,
       transactions: {
         main: [
-          { payee: "bank", amount: -80_000, date: "2026-09-30" },
-          { payee: "bank", amount: -80_000, date: "2026-10-30" },
+          { payee: "bank", amount: -80_000, date: daysAgo(20) },
+          { payee: "bank", amount: -80_000, date: daysAgo(2) },
         ],
-        loan: [{ payee: "bank", amount: 26_010, date: "2026-10-01" }],
+        loan: [{ payee: "bank", amount: 26_010, date: daysAgo(19) }],
       },
       balances: { loan: -12_000_000 },
     });
