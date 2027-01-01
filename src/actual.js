@@ -65,6 +65,9 @@ async function newRunDir(dataDir) {
   return dir;
 }
 
+/** An API key (Actual 26.12+) goes where a session token does. */
+const credentials = ({ apiKey, password }) => (apiKey ? { sessionToken: apiKey } : { password });
+
 // API calls that only read, made as usual in a dry run.
 const READS = /^(get|aqlQuery$|runQuery$|q$)/;
 
@@ -123,6 +126,7 @@ export async function withBudget(config, fn, api = actualApi) {
 async function openBudget(
   {
     serverURL,
+    apiKey,
     password,
     filePassword,
     syncId,
@@ -135,7 +139,7 @@ async function openBudget(
 ) {
   for (let attempt = 0; ; attempt++) {
     try {
-      await api.init({ serverURL, password, dataDir: budgetDir });
+      await api.init({ serverURL, ...credentials({ apiKey, password }), dataDir: budgetDir });
       await api.downloadBudget(syncId, filePassword ? { password: filePassword } : {});
       break;
     } catch (err) {

@@ -9,8 +9,9 @@ export { stringToBoolean };
 
 const DEFAULT_CRON_EXPRESSION = "0 */4 * * *";
 
+/** Throws unless every name is set; "A or B" needs at least one of them. */
 function requireEnv(env, names) {
-  const missing = names.filter((name) => !env[name]);
+  const missing = names.filter((name) => !name.split(" or ").some((option) => env[option]));
   if (missing.length > 0) {
     throw new Error(`Missing environment variable(s): ${missing.join(", ")}`);
   }
@@ -110,12 +111,18 @@ function minutes(env, name, fallback) {
 
 export function loadConfig(env = process.env) {
   env = withFileSecrets(env);
-  requireEnv(env, ["ACTUAL_SERVER_URL", "ACTUAL_SERVER_PASSWORD", "ACTUAL_SYNC_ID"]);
+  requireEnv(env, [
+    "ACTUAL_SERVER_URL",
+    "ACTUAL_API_KEY or ACTUAL_SERVER_PASSWORD",
+    "ACTUAL_SYNC_ID",
+  ]);
 
   const config = {
     actual: {
       serverURL: env.ACTUAL_SERVER_URL,
-      password: env.ACTUAL_SERVER_PASSWORD,
+      // The API key is used when both are set.
+      apiKey: env.ACTUAL_API_KEY || "",
+      password: env.ACTUAL_SERVER_PASSWORD || "",
       filePassword: env.ACTUAL_FILE_PASSWORD || "",
       syncId: env.ACTUAL_SYNC_ID,
       dataDir: dataDirOf(env),
