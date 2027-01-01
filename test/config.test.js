@@ -77,7 +77,16 @@ describe("collectAccountMapping", () => {
 
 describe("loadConfig", () => {
   it("requires Actual settings", () => {
-    assert.throws(() => loadConfig({}), /ACTUAL_SERVER_URL, ACTUAL_SERVER_PASSWORD/);
+    assert.throws(
+      () => loadConfig({}),
+      /ACTUAL_SERVER_URL, ACTUAL_API_KEY or ACTUAL_SERVER_PASSWORD/,
+    );
+  });
+
+  it("accepts an API key instead of the password", () => {
+    const env = { ...base, ACTUAL_SERVER_PASSWORD: "" };
+    assert.equal(loadConfig({ ...env, ACTUAL_API_KEY: "actual_k" }).actual.apiKey, "actual_k");
+    assert.throws(() => loadConfig(env), /ACTUAL_API_KEY or ACTUAL_SERVER_PASSWORD/);
   });
 
   it("warns that ENABLE_BANK_SYNC is no longer used", (t) => {

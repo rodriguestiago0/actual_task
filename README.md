@@ -9,14 +9,17 @@ sync. Run them once from the command line or on a schedule, either with Node.js 
 
 1. Requires Node.js 22+. Clone this repo and run `npm ci`.
 2. Copy `.env.sample` to `.env` and set:
-   - `ACTUAL_SERVER_URL` and `ACTUAL_SERVER_PASSWORD`
+   - `ACTUAL_SERVER_URL`
+   - `ACTUAL_API_KEY`, created in Actual under **Settings → General → Security → API keys** with
+     access to this budget (needs Actual 26.12 or later), or `ACTUAL_SERVER_PASSWORD` instead.
+     When both are set, the API key is used
    - `ACTUAL_SYNC_ID`, found in Actual under **Settings → Show advanced settings → Sync ID**
    - `ACTUAL_FILE_PASSWORD`, only if the budget uses end-to-end encryption
 3. Enable the tasks you want (see [Tasks](#tasks)) and fill in their variables.
 4. Run one task: `node index.js fix-payees`. Run every enabled task on a schedule: `npm start`.
 
 Any variable can instead be read from a file by adding `_FILE` to its name, e.g.
-`ACTUAL_SERVER_PASSWORD_FILE=/run/secrets/actual_password` (Docker or Compose secrets), so
+`ACTUAL_API_KEY_FILE=/run/secrets/actual_api_key` (Docker or Compose secrets), so
 passwords, tokens and `NOTIFICATION_URL` don't have to be in the environment. A trailing newline
 is ignored. Setting both `NAME` and `NAME_FILE` is an error.
 

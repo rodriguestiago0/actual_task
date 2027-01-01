@@ -17,7 +17,7 @@ services:
     environment:
       - TZ=Europe/Lisbon # used for schedules and transaction dates
       - ACTUAL_SERVER_URL=
-      - ACTUAL_SERVER_PASSWORD=
+      - ACTUAL_API_KEY= # needs Actual 26.12+; or set ACTUAL_SERVER_PASSWORD instead
       - ACTUAL_SYNC_ID=
       - ACTUAL_FILE_PASSWORD= # optional, for end-to-end encrypted budgets
       - CRON_EXPRESSION= # default "0 */4 * * *"
@@ -51,7 +51,7 @@ services:
 ```
 
 Secrets can come from files instead of the environment: add `_FILE` to a variable's name, e.g.
-`ACTUAL_SERVER_PASSWORD_FILE=/run/secrets/actual_password` with a Compose `secrets:` entry.
+`ACTUAL_API_KEY_FILE=/run/secrets/actual_api_key` with a Compose `secrets:` entry.
 
 ### Health check
 

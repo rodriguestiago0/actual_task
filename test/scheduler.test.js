@@ -142,8 +142,8 @@ describe("index-cron.js configuration errors", () => {
     assert.deepEqual(
       received.map(({ message }) => message),
       [
-        "Missing environment variable(s): ACTUAL_SERVER_URL, ACTUAL_SERVER_PASSWORD, ACTUAL_SYNC_ID",
-        "Missing environment variable(s): ACTUAL_SERVER_PASSWORD, ACTUAL_SYNC_ID",
+        "Missing environment variable(s): ACTUAL_SERVER_URL, ACTUAL_API_KEY or ACTUAL_SERVER_PASSWORD, ACTUAL_SYNC_ID",
+        "Missing environment variable(s): ACTUAL_API_KEY or ACTUAL_SERVER_PASSWORD, ACTUAL_SYNC_ID",
       ],
     );
   });
